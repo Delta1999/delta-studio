@@ -1,0 +1,12 @@
+{
+  "name": "delta-studio-e2e",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Tests E2E (Playwright) de la UI de Delta Studio. No aporta runtime al backend Flask.",
+  "scripts": {
+    "test:e2e": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.48.0"
+  }
+}

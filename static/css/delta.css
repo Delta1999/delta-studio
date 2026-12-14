@@ -1,0 +1,435 @@
+/* Delta Studio — tema Nothing Phone OS
+   Monocromo, fuente de puntos (Doto), grid de puntos, acento rojo Nothing. */
+:root {
+  --bg: #000000;
+  --panel: #0a0a0a;
+  --surface: #0f0f0f;
+  --line: #262626;
+  --line-soft: #1a1a1a;
+  --text: #f5f5f5;
+  --dim: #7d7d7d;
+  --dimmer: #4a4a4a;
+  --accent: #d71921;        /* rojo Nothing — uso mínimo */
+  --dot: #1c1c1c;
+  --mono: "DejaVu Sans Mono", ui-monospace, "Cascadia Code", monospace;
+  --dotfont: "Doto", var(--mono);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: var(--mono);
+  background:
+    radial-gradient(var(--dot) 1px, transparent 1px) 0 0 / 14px 14px,
+    var(--bg);
+  color: var(--text);
+  height: 100vh;
+  overflow: hidden;
+  letter-spacing: 0.02em;
+}
+
+/* ── Topbar ─────────────────────────────────────────── */
+.topbar {
+  height: 54px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 20px;
+  border-bottom: 1px solid var(--line);
+  background: var(--panel);
+}
+.topbar-left {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.btn-run-circle {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--text);
+  color: #000;
+  border: 1px solid var(--text);
+  font-size: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  box-shadow: 0 0 10px rgba(255, 255, 255, 0.15);
+}
+.btn-run-circle:hover:not(:disabled) {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+  box-shadow: 0 0 14px var(--accent);
+  transform: scale(1.08);
+}
+.btn-run-circle:disabled {
+  background: #1f1f1f;
+  color: var(--dimmer);
+  border-color: var(--line);
+  cursor: not-allowed;
+  box-shadow: none;
+}
+.btn-run-circle.working {
+  animation: pulse-run 1s infinite alternate ease-in-out;
+  background: #FFD700;
+  border-color: #FFD700;
+  color: #000;
+}
+@keyframes pulse-run {
+  0% { transform: scale(0.95); opacity: 0.8; }
+  100% { transform: scale(1.1); opacity: 1; }
+}
+
+.logo {
+  font-family: var(--dotfont);
+  font-weight: 700;
+  letter-spacing: 0.28em;
+  font-size: 20px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.logo::before {
+  content: "";
+  width: 9px; height: 9px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 8px var(--accent);
+  transition: background 0.3s ease, box-shadow 0.3s ease;
+}
+.logo.status-idle::before {
+  background: #39FF14;
+  box-shadow: 0 0 8px #39FF14;
+}
+.logo.status-working::before {
+  background: #FFD700;
+  box-shadow: 0 0 8px #FFD700;
+  animation: pulse-status 1.2s infinite ease-in-out;
+}
+.logo.status-error::before {
+  background: #FF3131;
+  box-shadow: 0 0 8px #FF3131;
+}
+
+@keyframes pulse-status {
+  0% { opacity: 0.4; transform: scale(0.9); }
+  50% { opacity: 1; transform: scale(1.1); }
+  100% { opacity: 0.4; transform: scale(0.9); }
+}
+.logo .dim { color: var(--dim); font-weight: 400; }
+.ver { color: var(--dimmer); font-size: 11px; font-family: var(--dotfont); letter-spacing: 0.2em; }
+
+.layout { display: flex; height: calc(100vh - 54px); }
+
+/* ── Panel ──────────────────────────────────────────── */
+.panel {
+  width: 340px;
+  background: var(--panel);
+  border-right: 1px solid var(--line);
+  padding: 18px;
+  overflow-y: auto;
+}
+.panel::-webkit-scrollbar { width: 8px; }
+.panel::-webkit-scrollbar-thumb { background: var(--line); }
+
+.block { margin-bottom: 24px; }
+.block h2 {
+  font-family: var(--dotfont);
+  font-size: 13px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.22em;
+  color: var(--text);
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.block h2::before {
+  content: "";
+  width: 5px; height: 5px;
+  background: var(--dim);
+  display: inline-block;
+}
+.block h2 .hint { color: var(--dimmer); font-weight: 400; letter-spacing: 0.05em; font-size: 11px; }
+
+label, .lbl { font-size: 10px; color: var(--dim); letter-spacing: 0.08em; text-transform: uppercase; }
+
+select, input[type="text"], input[type="number"] {
+  width: 100%;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  color: var(--text);
+  font-family: var(--mono);
+  font-size: 13px;
+  padding: 9px 11px;
+  margin-bottom: 8px;
+  transition: border-color .15s;
+}
+select:focus, input:focus { outline: none; border-color: var(--text); }
+
+.params { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.params .field { display: flex; flex-direction: column; }
+.params .field label { margin-bottom: 3px; }
+
+/* Validación en vivo de imprimibilidad (mirror del gate FDM, ver app.js
+   validateOpsPrintability): warn = el backend puede autocorregir, no
+   bloquea; fail = configuración inviable, bloquea el botón Generar. */
+.field-warn input, .field-fail input { border-color: #8a6d1a; }
+.field-fail input { border-color: var(--accent); }
+.field-hint {
+  font-size: 10px; line-height: 1.4; margin-top: 3px;
+  color: #e0b84a;
+}
+.field-fail .field-hint { color: var(--accent); }
+
+/* Checkbox hollow */
+#base-params { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+.field-bool {
+  grid-column: span 2;
+  display: flex; flex-direction: row;
+  align-items: center; gap: 10px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  padding: 8px 11px;
+}
+.field-bool label { font-size: 10px; color: var(--dim); letter-spacing: 0.08em;
+  text-transform: uppercase; flex: 1; }
+.field-bool input[type="checkbox"] {
+  width: 16px; height: 16px;
+  accent-color: var(--accent);
+  cursor: pointer; margin: 0;
+}
+
+/* Subida de STL como forma base */
+.field-upload input[type="file"] {
+  width: 100%;
+  font-size: 11px;
+  color: var(--dim);
+  border: 1px dashed var(--line);
+  background: var(--surface);
+  padding: 10px;
+}
+#upload-filename { color: var(--dimmer); font-size: 11px; }
+
+/* ── Operaciones ────────────────────────────────────── */
+.op {
+  border: 1px solid var(--line);
+  border-left: 2px solid var(--dim);
+  padding: 12px;
+  margin-bottom: 10px;
+  background: var(--surface);
+}
+.op .op-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+.op .op-title {
+  font-family: var(--dotfont);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+.op .rm { background: none; border: none; color: var(--dim); cursor: pointer; font-size: 15px; line-height: 1; }
+.op .rm:hover { color: var(--accent); }
+
+/* Grupos y títulos de parámetros en operaciones */
+.op-group {
+  margin-top: 10px;
+  border-top: 1px dashed var(--line);
+  padding-top: 8px;
+}
+.op-group-title {
+  font-family: var(--dotfont);
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--dim);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  margin-bottom: 6px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.op-group-title::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--line-soft);
+}
+
+.add-row { display: flex; gap: 8px; }
+.add-row select { margin-bottom: 0; }
+
+/* ── Botones ────────────────────────────────────────── */
+button { cursor: pointer; font-family: var(--mono); }
+.btn-primary {
+  width: 100%;
+  background: var(--text);
+  color: #000;
+  border: none;
+  padding: 14px;
+  font-family: var(--dotfont);
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  font-size: 14px;
+  text-transform: uppercase;
+  transition: background .15s, color .15s;
+}
+.btn-primary:disabled { background: #1f1f1f; color: var(--dimmer); cursor: not-allowed; }
+.btn-primary:not(:disabled):hover { background: var(--accent); color: #fff; }
+.btn-ghost {
+  background: transparent;
+  border: 1px solid var(--line);
+  color: var(--text);
+  padding: 9px 11px;
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  transition: border-color .15s;
+}
+.btn-ghost:hover { border-color: var(--text); }
+
+/* ── Toolbar (undo/redo/presets) ────────────────────── */
+.toolbar { display: flex; gap: 8px; margin-bottom: 18px; }
+.toolbar .btn-ghost { flex: 1; text-align: center; }
+.toolbar .btn-ghost:disabled { color: var(--dimmer); border-color: var(--line-soft); cursor: not-allowed; }
+
+/* ── Calidad ────────────────────────────────────────── */
+.quality { display: flex; gap: 8px; margin-bottom: 10px; }
+.quality .q {
+  flex: 1;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  color: var(--dim);
+  padding: 9px 4px;
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  transition: all .15s;
+}
+.quality .q.active { border-color: var(--text); color: var(--text); background: #161616; }
+
+/* ── Estado / stats ─────────────────────────────────── */
+.status {
+  font-size: 11px; color: var(--dim); min-height: 16px; margin-bottom: 10px;
+  font-family: var(--dotfont); letter-spacing: 0.1em;
+}
+.status.err {
+  color: #FF3131;
+  background: #ffffff;
+  font-size: 13px;
+  font-weight: 700;
+  padding: 8px 12px;
+  border-radius: 4px;
+  border-left: 4px solid #FF3131;
+  box-shadow: 0 2px 10px rgba(255, 49, 49, 0.15);
+  margin-top: 5px;
+  margin-bottom: 15px;
+  word-break: break-word;
+  display: block;
+}
+.status.busy::after { content: "▮"; animation: blink 1s steps(2) infinite; }
+@keyframes blink { 0%,50% { opacity: 1; } 50.01%,100% { opacity: 0; } }
+
+.stats {
+  font-size: 11px; color: var(--dim); line-height: 1.7;
+  margin-bottom: 18px; white-space: pre-wrap;
+  border-top: 1px dashed var(--line); padding-top: 10px;
+}
+
+/* ── Gate FDM (imprimibilidad) ──────────────────────── */
+.gate-badge {
+  font-size: 11px; line-height: 1.6; padding: 8px 10px;
+  margin-bottom: 18px; border: 1px solid var(--line);
+  min-height: 14px; display: none;
+}
+.gate-badge:not(:empty) { display: block; }
+.gate-badge.gate-pass { border-color: #2f7d46; color: #6fcf8b; }
+.gate-badge.gate-warn { border-color: #8a6d1a; color: #e0b84a; }
+.gate-badge.gate-fail { border-color: var(--accent); color: var(--accent); }
+
+/* ── Reordenar operaciones ──────────────────────────── */
+.op .op-head .op-actions { display: flex; align-items: center; gap: 6px; }
+.op .move { background: none; border: none; color: var(--dim); cursor: pointer;
+  font-size: 13px; line-height: 1; padding: 2px 4px; }
+.op .move:hover:not(:disabled) { color: var(--text); }
+.op .move:disabled { color: var(--line); cursor: not-allowed; }
+
+/* ── Galería de proyectos ────────────────────────────── */
+.gallery { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+.gallery-item {
+  border: 1px solid var(--line); background: var(--surface);
+  padding: 6px; cursor: pointer; transition: border-color .15s;
+}
+.gallery-item:hover { border-color: var(--text); }
+.gallery-thumb {
+  width: 100%; aspect-ratio: 1; background: #000 var(--dot);
+  background-size: 10px 10px; margin-bottom: 6px; object-fit: contain;
+}
+.gallery-name { font-size: 11px; color: var(--text); overflow: hidden;
+  text-overflow: ellipsis; white-space: nowrap; }
+.gallery-item .gallery-del {
+  background: none; border: none; color: var(--dim); font-size: 11px;
+  cursor: pointer; float: right;
+}
+.gallery-item .gallery-del:hover { color: var(--accent); }
+.gallery-empty { grid-column: span 2; color: var(--dimmer); font-size: 11px; }
+
+/* ── Viewport ───────────────────────────────────────── */
+#viewport {
+  flex: 1; position: relative;
+  background:
+    radial-gradient(var(--dot) 1px, transparent 1px) 0 0 / 22px 22px,
+    radial-gradient(circle at 50% 42%, #131313 0%, #000 75%);
+}
+#viewport canvas { display: block; }
+.vp-badge {
+  position: absolute; bottom: 14px; right: 16px;
+  font-family: var(--dotfont); font-size: 11px; letter-spacing: 0.2em;
+  color: var(--dimmer); pointer-events: none;
+}
+
+/* ── Panel Tabs Navigation ───────────────────────────────── */
+.panel-tab-bar {
+  display: flex;
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+  margin: -16px -16px 16px -16px;
+  position: sticky;
+  top: -16px;
+  z-index: 10;
+}
+.panel-tab {
+  flex: 1;
+  padding: 12px 6px;
+  font-family: var(--mono);
+  font-size: 10.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  background: transparent;
+  color: var(--dim);
+  border: none;
+  border-bottom: 2px solid transparent;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.panel-tab:hover {
+  color: var(--text);
+  background: rgba(255,255,255,0.03);
+}
+.panel-tab.active {
+  color: var(--text);
+  border-bottom-color: var(--accent);
+  background: var(--panel);
+  font-weight: bold;
+}
+.tab-content {
+  display: none;
+}
+.tab-content.active {
+  display: block;
+}
+

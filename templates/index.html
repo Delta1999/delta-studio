@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Delta Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Doto:ROND@0..100&wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/delta.css') }}">
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+    }
+  }
+  </script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-left">
+      <span class="logo">△ DELTA<span class="dim">STUDIO</span></span>
+      <button id="generate-topbar" class="btn-run-circle" title="Ejecutar: Generar Lámpara">⚙</button>
+    </div>
+    <span class="ver">v0.2 · bases custom</span>
+  </header>
+
+  <main class="layout">
+    <aside class="panel">
+      <!-- Toolbar tabs superiores de navegación -->
+      <div class="panel-tab-bar">
+        <button class="panel-tab active" data-tab="tab-main">🎨 Lámpara & Diseño</button>
+        <button class="panel-tab" data-tab="tab-custom-base">🧱 Bases Custom (4 Opciones)</button>
+      </div>
+
+      <!-- Pestaña 1: Configuración Principal de Lámpara -->
+      <div id="tab-main" class="tab-content active">
+        <!-- Toolbar undo/redo/presets -->
+        <div class="toolbar">
+          <button id="btn-undo" class="btn-ghost" disabled title="Deshacer">↩</button>
+          <button id="btn-redo" class="btn-ghost" disabled title="Rehacer">↪</button>
+          <button class="btn-ghost preset" data-preset="0" title="Preset: esfera gyroid">Gyroid</button>
+          <button class="btn-ghost preset" data-preset="1" title="Preset: caja BCC">BCC</button>
+          <button class="btn-ghost preset" data-preset="2" title="Preset: esfera Voronoi">Voronoi</button>
+          <button class="btn-ghost preset" data-preset="3" title="Preset: cilindro Voronoi orgánico">Orgánico</button>
+        </div>
+
+        <!-- Paso 1: Geometría Base -->
+        <section class="block">
+          <h2>1. Forma base</h2>
+          <div class="quality" id="base-mode-toggle">
+            <button class="q active" data-mode="simple">Simple</button>
+            <button class="q" data-mode="assembly">Ensamblaje</button>
+          </div>
+
+          <div id="simple-base-block">
+            <select id="base-type">
+              <optgroup label="─ Básicas">
+                <option value="box">Caja</option>
+                <option value="sphere" selected>Esfera</option>
+                <option value="cylinder">Cilindro</option>
+                <option value="cone">Cono / Tronco</option>
+                <option value="prism">Prisma N-gono</option>
+                <option value="pyramid">Pirámide N-caras</option>
+                <option value="capsule">Cápsula</option>
+              </optgroup>
+              <optgroup label="─ Torneadas">
+                <option value="vase">Jarrón</option>
+                <option value="barrel">Barril</option>
+                <option value="chalice">Cáliz / Copa</option>
+                <option value="hemisphere">Hemisferio</option>
+                <option value="egg">Huevo / Ovoide</option>
+              </optgroup>
+              <optgroup label="─ Perfiles">
+                <option value="flower">Flor / Pétalos</option>
+                <option value="star_prism">Estrella</option>
+                <option value="twisted_prism">Prisma retorcido</option>
+                <option value="twisted_cone">Cono / Pirámide retorcida</option>
+              </optgroup>
+              <optgroup label="─ Especiales">
+                <option value="torus">Toro (donut)</option>
+                <option value="ellipsoid">Elipsoide</option>
+                <option value="icosahedron">Icosaedro</option>
+              </optgroup>
+              <optgroup label="─ Personalizado">
+                <option value="upload" data-no-assembly>Subir STL…</option>
+              </optgroup>
+            </select>
+            <div id="base-params" class="params"></div>
+          </div>
+
+          <div id="assembly-block" style="display:none">
+            <div id="parts-list"></div>
+            <div class="add-row">
+              <select id="add-part-type"></select>
+              <button id="add-part" class="btn-ghost">+ pieza</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Paso 2: Patrones (Stack Operaciones) -->
+        <section class="block">
+          <h2>2. Operaciones <span class="hint">(stack)</span></h2>
+          <div id="ops-list"></div>
+          <div class="add-row">
+            <select id="add-op-type">
+              <option value="tpms">TPMS</option>
+              <option value="lattice">Lattice</option>
+              <option value="voronoi">Voronoi (lattice)</option>
+              <option value="organic">Voronoi orgánico</option>
+              <option value="voronoi_skin">Voronoi tallado (piel)</option>
+              <option value="texture">Textura</option>
+              <option value="phyllotaxis">Filotaxis (Fibonacci)</option>
+            </select>
+            <button id="add-op" class="btn-ghost">+ añadir</button>
+          </div>
+          <button id="preview-ops" class="btn-ghost" style="width:100%;margin-top:8px">👁 VISTA PREVIA RÁPIDA</button>
+        </section>
+
+        <!-- Paso 3: Estructura Lámpara -->
+        <section class="block">
+          <h2>3. Estructura Lámpara</h2>
+          <div class="field">
+            <label>Tipo de Luz</label>
+            <select id="lamp-light-source">
+              <option value="none">Ninguno / Vacío</option>
+              <option value="spindle">Tira LED (Soporte Helicoidal)</option>
+              <option value="bambu_led">Bambu Lab LED Kit 001 (Ø60mm)</option>
+            </select>
+          </div>
+          
+          <div id="spindle-settings" class="params" style="margin-top:8px; display:none;">
+            <div class="field"><label>Radio eje mm</label>
+              <input type="number" id="lamp-spindle-radius" value="8" step="1"></div>
+            <div class="field"><label>Vueltas espiral</label>
+              <input type="number" id="lamp-spindle-turns" value="6" step="1"></div>
+          </div>
+
+          <div class="field" style="margin-top:8px">
+            <label>Unión / Separación de Base</label>
+            <select id="lamp-connection">
+              <optgroup label="─ Estándar">
+                <option value="solid" selected>Ninguna / Todo Sólido (Una pieza sin base)</option>
+                <option value="bayonet">Rosca de Bayoneta (Dos piezas)</option>
+                <option value="snap_fit">Ajuste de Presión (Dos piezas)</option>
+              </optgroup>
+              <optgroup label="─ 🧱 Bases Custom (4 Opciones)">
+                <option value="boolean_socket">1. Zócalo Negativo FDM (Booleana exacta)</option>
+                <option value="organic_footprint">2. Base de Contorno Orgánico (Imita pantalla)</option>
+                <option value="magnetic_snap">3. Zócalo Negativo + Bloqueo Magnético (Imanes)</option>
+                <option value="glow_ring">4. Base Flotante con Halo Ambient (Luz inferior)</option>
+              </optgroup>
+            </select>
+          </div>
+
+          <div class="field" style="margin-top:8px">
+            <label>Micro-textura 3D</label>
+            <select id="lamp-microtexture">
+              <option value="none">Ninguna (Liso)</option>
+              <option value="ribbed">Estriado / Esmerilado</option>
+            </select>
+          </div>
+        </section>
+
+        <!-- Paso 4: Simulación y Visor -->
+        <section class="block">
+          <h2>4. Simulación y Visor</h2>
+          <div class="field-bool">
+            <label>Simular lámpara (sombras)</label>
+            <input type="checkbox" id="lamp-shadow-toggle">
+          </div>
+          <div id="light-z-container" class="field" style="margin-top:8px; display:none; grid-template-columns: 1fr auto; align-items: center; gap: 8px;">
+            <label style="font-size:11px; color:#aaa;">Altura bombilla (Z mm)</label>
+            <input type="range" id="lamp-light-z" min="-50" max="150" value="0" step="1" style="width:100px;">
+            <span id="lamp-light-z-val" style="font-family: monospace; font-size:11px;">0</span>
+          </div>
+          <div class="field-bool" style="margin-top:8px">
+            <label>Simular translucidez (material)</label>
+            <input type="checkbox" id="lamp-translucent-toggle">
+          </div>
+          <div class="field-bool" style="margin-top:8px">
+            <label>Visualizar voladizos (&gt;45°)</label>
+            <input type="checkbox" id="lamp-overhang-toggle">
+          </div>
+          <div class="field-bool" style="margin-top:8px">
+            <label>Corte de sección interactivo</label>
+            <input type="checkbox" id="lamp-clip-toggle">
+          </div>
+          <div id="clip-z-container" class="field" style="margin-top:8px; display:none; grid-template-columns: 1fr auto; align-items: center; gap: 8px;">
+            <label style="font-size:11px; color:#aaa;">Altura de corte (Z mm)</label>
+            <input type="range" id="lamp-clip-z" min="-50" max="150" value="0" step="1" style="width:100px;">
+            <span id="lamp-clip-z-val" style="font-family: monospace; font-size:11px;">0</span>
+          </div>
+          <div class="field-bool" style="margin-top:8px">
+            <label>Ver trayectoria en el visor</label>
+            <input type="checkbox" id="toolpath-toggle" disabled>
+          </div>
+        </section>
+
+        <!-- Procesamiento principal -->
+        <div style="margin-top: 10px; margin-bottom: 20px;">
+          <button id="generate" class="btn-primary" style="width: 100%;">⚙ GENERAR LÁMPARA</button>
+          <div id="status" class="status"></div>
+          <div id="stats" class="stats"></div>
+          <div id="gate-badge" class="gate-badge"></div>
+          <div id="pattern-warning-badge" class="gate-badge gate-warn"></div>
+        </div>
+
+        <!-- Paso 5: Imprimibilidad (Gate FDM) -->
+        <section class="block">
+          <h2>5. Imprimibilidad <span class="hint">(gate FDM)</span></h2>
+          <label class="lbl">Cama de impresión mm (X / Y / Z)</label>
+          <div class="params">
+            <div class="field"><input type="number" id="bed-x" value="220"></div>
+            <div class="field"><input type="number" id="bed-y" value="220"></div>
+            <div class="field"><input type="number" id="bed-z" value="250"></div>
+          </div>
+          <div class="field-bool" style="margin-top:8px">
+            <label>Forzar aunque falle el gate</label>
+            <input type="checkbox" id="force-unsafe">
+          </div>
+          <div class="field-bool" style="margin-top:8px">
+            <label>Auto-soportar base (evitar voladizos)</label>
+            <input type="checkbox" id="base-auto-support">
+          </div>
+          <div class="field-bool" style="margin-top:8px">
+            <label>Eliminar piezas sueltas (islas)</label>
+            <input type="checkbox" id="base-clean-islands" checked>
+          </div>
+          <div class="field-bool" style="margin-top:8px">
+            <label>Reforzar aristas (jaula estructural)</label>
+            <input type="checkbox" id="base-reinforce-edges">
+          </div>
+          <div class="field" id="edge-radius-container" style="margin-top:8px; display:none;">
+            <label>Grosor de refuerzo mm</label>
+            <input type="number" id="base-edge-radius" value="1.8" step="0.1">
+          </div>
+        </section>
+
+        <!-- Paso 6: Exportar y Descargar -->
+        <section class="block">
+          <h2>6. Exportar STL</h2>
+          <div class="field" style="margin-bottom:10px">
+            <label>Parte a exportar</label>
+            <select id="lamp-export-part">
+              <option value="all">Completo (Ensamblado)</option>
+              <option value="shade">Solo Pantalla (Shade)</option>
+              <option value="base">Solo Base estructural / Custom</option>
+              <option value="positive">Solo Inserto Positivo (para encajar)</option>
+            </select>
+          </div>
+          <label class="lbl">Calidad malla</label>
+          <div class="quality" id="quality-toggle" style="margin-bottom:10px">
+            <button class="q" data-q="fast">Rápida</button>
+            <button class="q active" data-q="balanced">Equilibrada</button>
+            <button class="q" data-q="high">Alta</button>
+          </div>
+          <input id="export-name" type="text" value="delta_studio" placeholder="nombre" style="margin-bottom:8px">
+          <button id="export" class="btn-primary" disabled>⬇ DESCARGAR STL</button>
+        </section>
+
+        <!-- Paso 7: Fabricación directa (G-code) -->
+        <section class="block">
+          <h2>7. G-code y Moonraker</h2>
+          <label class="lbl">Modo de Impresión</label>
+          <select id="gcode-mode" style="margin-bottom: 8px; height: 30px; padding: 4px; background: var(--bg); color: var(--fg); border: 1px solid var(--line); border-radius: 4px; width: 100%;">
+            <option value="planar" selected>Plana Estándar (Vaso Espiral)</option>
+            <option value="nonplanar_texture">No-Planar Funcional (Contorno)</option>
+            <option value="nonplanar_artistic">No-Planar Artística (Ondas Z)</option>
+          </select>
+          
+          <div id="gcode-pattern-group" style="display: none;">
+            <label class="lbl">Patrón No-Planar</label>
+            <select id="gcode-pattern" style="margin-bottom: 8px; height: 30px; padding: 4px; background: var(--bg); color: var(--fg); border: 1px solid var(--line); border-radius: 4px; width: 100%;">
+              <option value="smooth">Liso</option>
+              <option value="facets">Facetas</option>
+              <option value="ribs">Nervios</option>
+              <option value="stripes">Rayas</option>
+              <option value="weave">Tejido</option>
+              <option value="scales">Escamas</option>
+              <option value="dots">Puntos</option>
+              <option value="diamonds">Diamantes</option>
+              <option value="hexagonal">Hexagonal</option>
+              <option value="chevron">Chevron</option>
+              <option value="gyroid_surface">Giroide</option>
+              <option value="arches">Arcos Estructurales</option>
+            </select>
+          </div>
+
+          <div class="params">
+            <div class="field gcode-nonplanar-only" style="display: none;"><label>Amplitud mm</label>
+              <input type="number" id="gcode-amp" value="1.5" step="0.1"></div>
+            <div class="field gcode-nonplanar-only" style="display: none;"><label>Frecuencia</label>
+              <input type="number" id="gcode-freq" value="8" step="1"></div>
+            
+            <div class="field"><label>Vel. mm/s</label>
+              <input type="number" id="gcode-speed" value="30" step="5"></div>
+            <div class="field"><label>Capa mm</label>
+              <input type="number" id="gcode-lh" value="0.3" step="0.05"></div>
+            <div class="field"><label>Boquilla Ø mm</label>
+              <input type="number" id="gcode-nozzle-dia" value="0.4" step="0.1" min="0.2" max="1.2"></div>
+            <div class="field"><label>Estilo Boq.</label>
+              <select id="gcode-nozzle-style" style="height: 30px; padding: 4px; background: var(--bg); color: var(--fg); border: 1px solid var(--line); border-radius: 4px;">
+                <option value="standard" selected>Estándar</option>
+                <option value="pointed">Puntiaguda (45°)</option>
+              </select></div>
+          </div>
+
+          <div id="gcode-artistic-group" class="params" style="display: none; border-top: 1px dashed var(--line); margin-top: 8px; padding-top: 8px;">
+            <div class="field"><label>Amp. Artística mm</label>
+              <input type="number" id="gcode-art-amp" value="3.0" step="0.5"></div>
+            <div class="field"><label>Frec. Artística</label>
+              <input type="number" id="gcode-art-freq" value="4" step="1"></div>
+            <div class="field"><label>Fase Artística °</label>
+              <input type="number" id="gcode-art-phase" value="0" step="15"></div>
+          </div>
+
+          <div class="field field-bool" style="margin-top: 8px; display: flex; align-items: center; gap: 8px;">
+            <input type="checkbox" id="gcode-preview-toggle">
+            <label for="gcode-preview-toggle" style="cursor: pointer; user-select: none;">🔍 Ver Trayectoria No-Planar</label>
+          </div>
+          <button id="gcode-gen" class="btn-ghost" style="width:100%;margin-top:8px" disabled>⚙ GENERAR G-CODE</button>
+          <div style="border-top:1px dashed var(--line);margin:12px 0 10px"></div>
+          <label class="lbl">URL Moonraker</label>
+          <input type="text" id="moonraker-url" placeholder="http://printer.local:7125" style="margin-bottom:8px">
+          <button id="moonraker-send" class="btn-ghost" style="width:100%" disabled>⬆ ENVIAR A IMPRESORA</button>
+        </section>
+
+        <!-- Proyectos -->
+        <section class="block">
+          <h2>Mis proyectos</h2>
+          <div class="add-row">
+            <input type="text" id="project-name" placeholder="nombre del proyecto">
+            <button id="project-save" class="btn-ghost">💾 guardar</button>
+          </div>
+          <div id="project-gallery" class="gallery"></div>
+        </section>
+      </div>
+
+      <!-- Pestaña 2: Bases & Zócalos Custom (4 Opciones Dedicadas) -->
+      <div id="tab-custom-base" class="tab-content" style="display:none">
+        <section class="block">
+          <h2>🧱 Bases Custom para Bambu LED 001</h2>
+          <div class="field">
+            <label>Selecciona una Opción de Base</label>
+            <select id="custom-base-mode">
+              <option value="none" selected>Desactivado (Sin base custom)</option>
+              <option value="boolean_socket">1. Zócalo Negativo FDM (Booleana exacta)</option>
+              <option value="organic_footprint">2. Base de Contorno Orgánico Extruido</option>
+              <option value="magnetic_snap">3. Zócalo Negativo + Fijación Magnética</option>
+              <option value="glow_ring">4. Base Flotante con Halo de Luz Ambient</option>
+            </select>
+          </div>
+          <div class="hint-box" id="custom-base-desc" style="margin-top:10px; font-size:11px; color:#aaa; line-height:1.4; padding:10px; background:rgba(255,255,255,0.04); border-radius:6px; border-left:3px solid var(--accent, #d71921);">
+            Figura limpia sin base extra. No se genera pedestal ni cavidades para la luz.
+          </div>
+        </section>
+
+        <!-- Opción 1: Zócalo Negativo FDM -->
+        <section class="block custom-base-opt-block" id="opt-block-boolean_socket">
+          <h2>1. Zócalo Negativo FDM</h2>
+          <div class="params">
+            <div class="field">
+              <label>Tolerancia encaje mm</label>
+              <input type="number" id="socket-clearance" value="0.30" step="0.05" min="0.05" max="1.5">
+            </div>
+            <div class="field">
+              <label>Profundidad zócalo mm</label>
+              <input type="number" id="socket-depth" value="8.0" step="0.5" min="2" max="30">
+            </div>
+            <div class="field">
+              <label>Bisel guiado mm</label>
+              <input type="number" id="socket-chamfer" value="1.0" step="0.2" min="0" max="5">
+            </div>
+          </div>
+        </section>
+
+        <!-- Opción 2: Base de Contorno Orgánico -->
+        <section class="block custom-base-opt-block" id="opt-block-organic_footprint" style="display:none">
+          <h2>2. Contorno Orgánico Extruido</h2>
+          <div class="params">
+            <div class="field">
+              <label>Margen / Offset mm</label>
+              <input type="number" id="footprint-margin" value="6.0" step="0.5" min="1" max="25">
+            </div>
+            <div class="field">
+              <label>Altura pedestal mm</label>
+              <input type="number" id="pedestal-height" value="15.0" step="1" min="8" max="50">
+            </div>
+            <div class="field">
+              <label>Ángulo de caída °</label>
+              <input type="number" id="bevel-angle" value="45.0" step="5" min="0" max="75">
+            </div>
+          </div>
+        </section>
+
+        <!-- Opción 3: Bloqueo Magnético -->
+        <section class="block custom-base-opt-block" id="opt-block-magnetic_snap" style="display:none">
+          <h2>3. Fijación Magnética (Imanes)</h2>
+          <div class="params">
+            <div class="field">
+              <label>Diámetro imán Ø mm</label>
+              <input type="number" id="magnet-diameter" value="6.2" step="0.1" min="3" max="15">
+            </div>
+            <div class="field">
+              <label>Profundidad imán mm</label>
+              <input type="number" id="magnet-depth" value="2.2" step="0.1" min="1" max="6">
+            </div>
+            <div class="field">
+              <label>Cantidad de imanes</label>
+              <select id="magnet-count">
+                <option value="3">3 imanes (triángulo 120°)</option>
+                <option value="4" selected>4 imanes (cruz 90°)</option>
+              </select>
+            </div>
+          </div>
+        </section>
+
+        <!-- Opción 4: Halo de Luz Ambient -->
+        <section class="block custom-base-opt-block" id="opt-block-glow_ring" style="display:none">
+          <h2>4. Halo de Luz Ambient</h2>
+          <div class="params">
+            <div class="field">
+              <label>Ancho canal difusor mm</label>
+              <input type="number" id="glow-width" value="3.0" step="0.5" min="1" max="10">
+            </div>
+            <div class="field">
+              <label>Elevación flotante mm</label>
+              <input type="number" id="glow-height" value="4.0" step="0.5" min="1" max="12">
+            </div>
+          </div>
+        </section>
+
+        <!-- Botón de Acción Directa en Pestaña 2 -->
+        <div style="margin-top: 15px; margin-bottom: 20px;">
+          <button id="generate-custom-base-btn" class="btn-primary" style="width: 100%;">⚙ GENERAR CON BASE CUSTOM</button>
+        </div>
+      </div>
+    </aside>
+
+    <div id="viewport">
+      <span class="vp-badge">DELTA STUDIO · WebGL</span>
+    </div>
+  </main>
+
+  <script type="module" src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>

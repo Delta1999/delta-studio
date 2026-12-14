@@ -12,6 +12,17 @@ Forma base ─► [TPMS · lattice · Voronoi 3D · orgánico · textura + modo 
 
 Los generadores de patrones (gyroid, lattice, Voronoi) producen mallas preciosas que la impresora no puede materializar: paredes de 0,3 mm, puentes de 40 mm, piezas más grandes que la cama. Delta Studio pone la comprobación **dentro del flujo**: cada operación se valida contra la geometría real resultante, se intenta corregir sola (engordando pared o strut) y, si no se puede, **bloquea** la exportación en vez de entregar en silencio una pieza que va a fallar.
 
+## Galería
+
+Renders generados con el propio motor (`tools/render_gallery.py`: `resolve_safe()` + PyVista, opcional). Cada imagen indica el veredicto del gate y la vena mínima medida.
+
+| | |
+|---|---|
+| ![Lattice BCC](docs/img/bcc.png) | ![Perforación orgánica](docs/img/organico.png) |
+| ![Gyroid](docs/img/gyroid.png) | |
+
+> `WARN` no bloquea: avisa de puentes o voladizos largos. Solo `FAIL` impide exportar.
+
 ## Qué hace
 
 - **Motor unificado**: 14 formas base, 5 patrones TPMS, lattice (BCC/octet), Voronoi 3D, perforación orgánica por Voronoi proyectado, 24 texturas de superficie y 4 modos booleanos (`manifold3d`).

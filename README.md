@@ -50,6 +50,12 @@ npm install && npx playwright install chromium
 npm run test:e2e                            # 11 specs E2E (levanta ./run.sh solo)
 ```
 
+## Decisiones técnicas
+
+- **`manifold3d` para los booleanos.** Los modos (`infill`, `shell_open`, `surface_texture`…) encadenan muchas uniones, diferencias e intersecciones sobre mallas densas (TPMS, lattice, Voronoi). `manifold3d` garantiza una salida *watertight* y es rápido; con eso la malla resultante se puede medir y exportar sin parches. La conversión (`engine/boolean_ops.py`) repara la malla de entrada y evita las simplificaciones que dejarían aristas no-manifold en geometría de varas finas (ver `engine/meshio.py`).
+- **Ray casting para la vena mínima.** El grosor se mide sobre la malla final, no sobre los parámetros del generador: se lanzan rayos hacia el interior desde una muestra de puntos de la superficie y el grosor local es la distancia al siguiente impacto (`engine/printability.py`). Así el mismo criterio sirve para cualquier patrón y detecta paredes finas que los parámetros no revelan. Es una estimación por muestreo, no un análisis de slicer: por eso el voladizo/puente solo da `WARN` y el bloqueo (`FAIL`) se reserva a lo que se mide con más fiabilidad.
+- **Autocorrección antes de bloquear.** `resolve_safe()` engorda paredes o struts hasta un techo por patrón (≈40 % del tamaño de celda) para no volver el patrón macizo; si no basta, se bloquea la exportación y el usuario puede forzarla asumiendo el riesgo.
+
 ## Arquitectura
 
 | Ruta | Responsabilidad |

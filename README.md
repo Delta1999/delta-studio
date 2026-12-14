@@ -12,6 +12,8 @@ Forma base ─► [TPMS · lattice · Voronoi 3D · orgánico · textura + modo 
 
 Los generadores de patrones (gyroid, lattice, Voronoi) producen mallas preciosas que la impresora no puede materializar: paredes de 0,3 mm, puentes de 40 mm, piezas más grandes que la cama. Delta Studio pone la comprobación **dentro del flujo**: cada operación se valida contra la geometría real resultante, se intenta corregir sola (engordando pared o strut) y, si no se puede, **bloquea** la exportación en vez de entregar en silencio una pieza que va a fallar.
 
+![Demo: preset Gyroid generado y girado en el visor 3D](docs/img/demo.gif)
+
 ## Galería
 
 Renders generados con el propio motor (`tools/render_gallery.py`: `resolve_safe()` + PyVista, opcional). Cada imagen indica el veredicto del gate y la vena mínima medida.
